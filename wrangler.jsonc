@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ascelstack-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Public address of the company API. Requires ascelstack.com to be a zone in the same Cloudflare account.
+  // Until then, set "workers_dev": true to get an https://ascelstack-api.<account>.workers.dev address,
+  // and change BROWSER_AUTH_ORIGIN below to match it.
+  "routes": [{ "pattern": "api.ascelstack.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "triggers": { "crons": ["17 * * * *"] },
+  "ratelimits": [
+    { "name": "DESKTOP_RATE_LIMIT", "namespace_id": "63021", "simple": { "limit": 120, "period": 60 } },
+    { "name": "API_RATE_LIMIT", "namespace_id": "63022", "simple": { "limit": 600, "period": 60 } },
+    { "name": "PUBLIC_RATE_LIMIT", "namespace_id": "63023", "simple": { "limit": 60, "period": 60 } }
+  ],
+
+  // Non-secret settings. Secrets are set with `wrangler secret put` or in the dashboard (see README).
+  "vars": {
+    "SUPABASE_URL": "https://fantarkpwvebjmizflwy.supabase.co",
+    "CLERK_PUBLISHABLE_KEY": "pk_test_bmV4dC1idWZmYWxvLTg1MzIuY2xlcmsuYWNjb3VudHMuZGV2JA",
+    "CLERK_ISSUER": "https://next-buffalo-8532.clerk.accounts.dev",
+    "BROWSER_AUTH_ORIGIN": "https://api.ascelstack.com",
+    "SITE_ORIGINS": "https://ascelstack.com,https://www.ascelstack.com",
+    "FOUNDER_CEO_EMAIL": "sancharibasak@ascelstack.com",
+    "FOUNDER_CTO_EMAIL": "sujoymoulick@ascelstack.com",
+    "FOUNDER_CFO_EMAIL": "souvikchowdhury@ascelstack.com"
+  }
+}
