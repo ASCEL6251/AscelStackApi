@@ -21,7 +21,7 @@ Full endpoint reference: [docs/API.md](https://github.com/ASCEL6251/AscelStackOn
 
 | Service | Resource |
 |---|---|
-| Supabase | Project **AscelStack One** (`fantarkpwvebjmizflwy`, Mumbai). Both migrations in `supabase/migrations` are applied. |
+| Supabase | Project **AscelStackOfficial** (`suvzsfncstuvgpvuyioc`, ASCELStack's Org). Both migrations in `supabase/migrations` are applied. |
 | Clerk | Application **AscelStack One** (development instance `next-buffalo-8532`). Google sign-in only, sign-up restricted to invitations, 8-hour sessions. |
 | Founders | CEO Sanchari Basak, CTO Sujoy Moulick, CFO Souvik Chowdhury are provisioned. COO and CMO: add their emails (see below). |
 

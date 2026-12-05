@@ -1,9 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ascelstack-api",
+  "name": "ascelstackapi",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-05",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
 
   // Public address of the company API. Requires ascelstack.com to be a zone in the same Cloudflare account.
   // Until then, set "workers_dev": true to get an https://ascelstack-api.<account>.workers.dev address,
@@ -22,7 +22,7 @@
 
   // Non-secret settings. Secrets are set with `wrangler secret put` or in the dashboard (see README).
   "vars": {
-    "SUPABASE_URL": "https://fantarkpwvebjmizflwy.supabase.co",
+    "SUPABASE_URL": "https://suvzsfncstuvgpvuyioc.supabase.co",
     "CLERK_PUBLISHABLE_KEY": "pk_test_bmV4dC1idWZmYWxvLTg1MzIuY2xlcmsuYWNjb3VudHMuZGV2JA",
     "CLERK_ISSUER": "https://next-buffalo-8532.clerk.accounts.dev",
     "BROWSER_AUTH_ORIGIN": "https://api.ascelstack.com",

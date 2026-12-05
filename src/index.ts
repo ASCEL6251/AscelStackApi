@@ -41,7 +41,7 @@ export function createApp(dependencies = productionDependencies) {
       c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
     }
   });
-  app.onError((_error, c) => c.json({ error: 'service_unavailable' }, 503));
+  app.onError((error, c) => { console.error('request failed:', error instanceof Error ? error.message : 'unknown'); return c.json({ error: 'service_unavailable' }, 503); });
   app.get('/health', (c) => c.json({ status: 'ok' }));
 
   app.get('/desktop/authorize', (c) => {

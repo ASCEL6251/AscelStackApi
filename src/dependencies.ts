@@ -26,7 +26,7 @@ export const productionDependencies: Dependencies = {
       redirect: 'error',
       signal: AbortSignal.timeout(10_000),
     });
-    if (!response.ok) throw new Error('Database request failed');
+    if (!response.ok) throw new Error('Database request failed: ' + name + ' HTTP ' + response.status);
     return response.status === 204 ? undefined as Result : await response.json() as Result;
   },
   async verifyHuman(env, token, address) {
