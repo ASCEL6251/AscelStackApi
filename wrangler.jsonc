@@ -10,6 +10,8 @@
   // and change BROWSER_AUTH_ORIGIN below to match it.
   "routes": [{ "pattern": "api.ascelstack.com", "custom_domain": true }],
   "workers_dev": false,
+  // Keep variables set only in the dashboard (e.g. FOUNDER_CTO_EMAIL) when deploying.
+  "keep_vars": true,
   "preview_urls": false,
 
   "observability": { "enabled": true, "head_sampling_rate": 1 },
@@ -28,7 +30,6 @@
     "BROWSER_AUTH_ORIGIN": "https://api.ascelstack.com",
     "SITE_ORIGINS": "https://ascelstack.com,https://www.ascelstack.com",
     "FOUNDER_CEO_EMAIL": "sancharibasak@ascelstack.com",
-    "FOUNDER_CTO_EMAIL": "sujoymoulick@ascelstack.com",
     "FOUNDER_CFO_EMAIL": "souvikchowdhury@ascelstack.com"
   }
 }
