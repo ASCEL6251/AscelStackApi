@@ -74,9 +74,9 @@ font:600 .8rem/1 var(--body);white-space:nowrap;transition:color .3s,border-colo
 @keyframes ping{70%,100%{transform:scale(2.6);opacity:0}}
 .eyebrow{display:flex;align-items:center;gap:14px;margin:0 0 22px;font:500 .75rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--fg-muted)}
 .eyebrow::before{content:"";width:36px;height:1px;background:currentColor}
-h1{font:400 clamp(2.6rem,1.4rem + 4.6vw,5.4rem)/1.02 var(--display);letter-spacing:-.02em;margin:0 0 22px;text-wrap:balance}
+h1:not([class*=cl-]){font:400 clamp(2.6rem,1.4rem + 4.6vw,5.4rem)/1.02 var(--display);letter-spacing:-.02em;margin:0 0 22px;text-wrap:balance}
 h1 em,h2 em{color:var(--em)}
-h2{font:400 clamp(1.7rem,1.2rem + 1.6vw,2.4rem)/1.1 var(--display);letter-spacing:-.01em;margin:0}
+h2:not([class*=cl-]){font:400 clamp(1.7rem,1.2rem + 1.6vw,2.4rem)/1.1 var(--display);letter-spacing:-.01em;margin:0}
 .lead{font-size:clamp(1.05rem,.9rem + .5vw,1.3rem);color:var(--fg-muted);max-width:40ch;margin:0}
 .rise{opacity:0;animation:rise .9s var(--ease) forwards;animation-delay:calc(var(--i,0) * 90ms + 120ms)}
 @keyframes rise{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
@@ -155,7 +155,7 @@ section{padding:22px 0}
 .panel{width:min(520px,100%);padding:clamp(26px,5vw,44px);position:relative;overflow:hidden}
 .panel::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--tint),var(--accent),var(--tint));background-size:200% 100%;animation:sweep 4s linear infinite}
 @keyframes sweep{to{background-position:-200% 0}}
-.panel h1{font-size:clamp(2.2rem,1.6rem + 2.4vw,3.1rem);margin-bottom:12px}
+.panel h1:not([class*=cl-]){font-size:clamp(2.2rem,1.6rem + 2.4vw,3.1rem);margin-bottom:12px}
 .panel .lead{margin-bottom:26px;font-size:1rem}
 .steps{display:flex;gap:6px;margin:0 0 30px;padding:0;list-style:none;counter-reset:s}
 .steps li{flex:1;display:flex;flex-direction:column;gap:9px;font:500 .7rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-muted);counter-increment:s}
