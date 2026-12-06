@@ -23,8 +23,8 @@
   // Non-secret settings. Secrets are set with `wrangler secret put` or in the dashboard (see README).
   "vars": {
     "SUPABASE_URL": "https://suvzsfncstuvgpvuyioc.supabase.co",
-    "CLERK_PUBLISHABLE_KEY": "pk_test_bmV4dC1idWZmYWxvLTg1MzIuY2xlcmsuYWNjb3VudHMuZGV2JA",
-    "CLERK_ISSUER": "https://next-buffalo-8532.clerk.accounts.dev",
+    "CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuYXNjZWxzdGFjay5jb20k",
+    "CLERK_ISSUER": "https://clerk.ascelstack.com",
     "BROWSER_AUTH_ORIGIN": "https://api.ascelstack.com",
     "SITE_ORIGINS": "https://ascelstack.com,https://www.ascelstack.com",
     "FOUNDER_CEO_EMAIL": "sancharibasak@ascelstack.com",
