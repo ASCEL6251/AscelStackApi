@@ -172,9 +172,25 @@ font:500 clamp(1.1rem,.9rem + 1vw,1.45rem)/1 var(--mono);animation:flip .7s var(
 .status{display:flex;align-items:flex-start;gap:10px;margin:0 0 20px;padding:14px 16px;border-radius:var(--r);border:1px solid var(--edge);background:var(--surface-solid);font-size:.92rem;line-height:1.45}
 .status .dot{margin-top:6px}
 body[data-step=error] .status{border-color:color-mix(in srgb,var(--bad) 50%,var(--edge))}
-#clerk-sign-in:empty{display:none}
-#clerk-sign-in{margin:0 0 8px;display:flex;justify-content:center}
-#approve{width:100%}
+.panel{border:1px solid transparent;background:linear-gradient(var(--surface-solid),var(--surface-solid)) padding-box,
+linear-gradient(150deg,color-mix(in srgb,var(--tint) 70%,transparent),var(--edge) 38%,var(--edge) 62%,color-mix(in srgb,var(--accent) 60%,transparent)) border-box;
+box-shadow:0 40px 90px -40px color-mix(in srgb,var(--ink) 55%,transparent),0 2px 0 0 color-mix(in srgb,#fff 6%,transparent) inset}
+[data-auth]{display:none}
+body[data-auth=loading] [data-auth=loading],body[data-auth=out] [data-auth=out],body[data-auth=in] [data-auth=in]{display:block;animation:rise .6s var(--ease) both}
+.skeleton{height:56px;border-radius:999px;background:linear-gradient(90deg,var(--edge),color-mix(in srgb,var(--edge) 30%,transparent),var(--edge));background-size:200% 100%;animation:sweep 1.4s linear infinite!important}
+.wide{width:100%;min-height:56px;font-size:.95rem}
+.g{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;margin-left:-10px;flex:none}
+.fine{margin:14px 0 0;text-align:center;color:var(--fg-muted);font-size:.84rem;line-height:1.45}
+.who{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:12px 12px 12px 14px;border:1px solid var(--edge);border-radius:var(--r);background:var(--bg)}
+.who img,.who .initial{width:42px;height:42px;border-radius:50%;flex:none;object-fit:cover;background:var(--accent);color:#fff;display:grid;place-items:center;font:600 1rem/1 var(--body)}
+.who div{min-width:0;flex:1}.who b{display:block;font-weight:600;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who span{display:block;color:var(--fg-muted);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link{appearance:none;background:none;border:1px solid var(--edge);border-radius:999px;padding:8px 12px;color:var(--fg);font:600 .78rem/1 var(--body);cursor:pointer;transition:border-color .3s}
+.link:hover{border-color:var(--em)}.link:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:26px 0 0;padding:18px 0 0;border-top:1px solid var(--edge);list-style:none}
+.trust li{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font:500 .68rem/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-muted)}
+.trust svg{color:var(--em)}
+#clerk-captcha:empty{display:none}
 .done{display:none;text-align:center;padding:8px 0 4px}
 body[data-step=done] .done{display:block;animation:rise .8s var(--ease) both}
 body[data-step=done] .hide-done{display:none}
@@ -183,7 +199,6 @@ body[data-step=done] .hide-done{display:none}
 .tick path{fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:48;animation:draw .5s .6s var(--ease) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 .done h2{margin-bottom:8px}.done p{margin:0;color:var(--fg-muted)}
-.secure{display:flex;justify-content:center;gap:8px;align-items:center;margin-top:22px;font:500 .72rem/1 var(--mono);letter-spacing:.08em;color:var(--fg-muted)}
 `,
   missing: `
 .stage{min-height:calc(100vh - 90px);display:grid;place-items:center;text-align:center;padding:40px 0}
@@ -251,6 +266,13 @@ ${nav()}
 </div></main>`);
 }
 
+const google = '<svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
+const icon = (d: string) => `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+
+/**
+ * Desktop sign-in approval. A custom Google sign-in built on Clerk's headless API (no prebuilt Clerk UI),
+ * then an explicit "Approve" that binds the desktop app's device challenge to the signed-in member.
+ */
 export function browserPage(env: Env, id: string) {
   const issuer = configuredOrigin(env.CLERK_ISSUER);
   if (!/^pk_(test|live)_[a-zA-Z0-9+/=]+$/.test(env.CLERK_PUBLISHABLE_KEY)) {
@@ -261,7 +283,7 @@ export function browserPage(env: Env, id: string) {
   const key = escapeHtml(env.CLERK_PUBLISHABLE_KEY);
   const tiles = [...code].map((ch, i) => `<span style="--i:${i}">${escapeHtml(ch)}</span>${i === 3 ? '<b></b>' : ''}`).join('');
   return shell('AscelStack One · Approve desktop sign-in', 'authorize', `
-${nav('<span class="pill"><span>Secure sign-in</span></span>')}
+${nav('<span class="pill"><i class="dot" data-tone="ok"></i><span>Secure sign-in</span></span>')}
 <main class="wrap stage" data-challenge="${id}">
   <div class="card panel rise" style="--i:1">
     <ol class="steps hide-done" aria-label="Progress"><li>Sign in</li><li>Confirm</li><li>Done</li></ol>
@@ -271,73 +293,128 @@ ${nav('<span class="pill"><span>Secure sign-in</span></span>')}
       <p class="lead">Check that this code matches the one shown in your AscelStack One app.</p>
       <p class="code-label">Device code</p>
       <div class="code" aria-label="Device code ${code}">${tiles}</div>
-      <p class="status" role="status"><i class="dot" id="dot" data-tone="pending"></i><span id="message">Loading member sign-in…</span></p>
-      <div id="clerk-sign-in"></div>
-      <button id="approve" class="btn" type="button" hidden>Approve sign-in ${arrow}</button>
+      <p class="status" role="status"><i class="dot" id="dot" data-tone="pending"></i><span id="message">Preparing secure sign-in…</span></p>
+      <div data-auth="loading"><div class="skeleton" aria-hidden="true"></div></div>
+      <div data-auth="out">
+        <button id="google" class="btn wide" type="button"><span class="g">${google}</span>Continue with Google</button>
+        <p class="fine">Invite-only. Use the Google account your AscelStack administrator invited.</p>
+      </div>
+      <div data-auth="in">
+        <div class="who"><span class="initial" id="avatar" aria-hidden="true"></span><div><b id="who-name"></b><span id="who-email"></span></div><button id="switch" class="link" type="button">Switch</button></div>
+        <button id="approve" class="btn wide" type="button">Approve sign-in ${arrow}</button>
+      </div>
+      <div id="clerk-captcha"></div>
     </div>
     <div class="done" aria-live="polite">
       <svg class="tick" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M25 41l10 10 21-22"/></svg>
       <h2>You’re <em>signed in.</em></h2>
       <p>Return to AscelStack One to continue. You can close this tab.</p>
     </div>
-    <p class="secure">${'<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2m-9 0h10v7H3z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'}Protected by Clerk &amp; Cloudflare</p>
+    <ul class="trust">
+      <li>${icon('<path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="7" r="3.5"/><path d="M17 8l2 2 4-4"/>')}Invite-only</li>
+      <li>${icon('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>')}Device approval</li>
+      <li>${icon('<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>')}Encrypted</li>
+    </ul>
   </div>
-</main>`, ['/desktop/authorize.js'], `<script defer crossorigin="anonymous" src="${src}/npm/@clerk/ui@1/dist/ui.browser.js"></script>
-<script defer crossorigin="anonymous" data-clerk-publishable-key="${key}" src="${src}/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
+</main>`, ['/desktop/authorize.js'], `<script defer crossorigin="anonymous" data-clerk-publishable-key="${key}" src="${src}/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
 `);
 }
 
 export const browserScript = `(async () => {
-  const message = document.querySelector('#message');
-  const dot = document.querySelector('#dot');
-  const approve = document.querySelector('#approve');
-  const step = (name, tone, text) => {
-    document.body.dataset.step = name;
-    dot.dataset.tone = tone;
+  const $ = (s) => document.querySelector(s);
+  const message = $('#message'), dot = $('#dot'), approve = $('#approve'), google = $('#google');
+  const challenge = $('main').dataset.challenge;
+  const home = window.location.origin + window.location.pathname + '?challenge=' + encodeURIComponent(challenge);
+  const tried = 'ascel-sso-' + challenge;
+  const set = (auth, step, tone, text) => {
+    if (auth) document.body.dataset.auth = auth;
+    if (step) document.body.dataset.step = step;
+    if (tone) dot.dataset.tone = tone;
     if (text) message.textContent = text;
   };
-  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const appearance = {
-    variables: dark
-      ? { colorPrimary: '#94bce3', colorPrimaryForeground: '#142130', colorBackground: '#1b2c3e', colorForeground: '#f2f2f3',
-          colorMutedForeground: '#9fb0c1', colorInput: '#142130', colorInputForeground: '#f2f2f3', colorNeutral: '#f2f2f3',
-          fontFamily: '"Inter Tight", system-ui, sans-serif', borderRadius: '12px' }
-      : { colorPrimary: '#1d2d3d', colorPrimaryForeground: '#f2f2f3', colorBackground: '#fafafb', colorForeground: '#1d1f20',
-          colorMutedForeground: '#5d5d60', colorInput: '#ffffff', colorInputForeground: '#1d1f20', colorNeutral: '#1d2d3d',
-          fontFamily: '"Inter Tight", system-ui, sans-serif', borderRadius: '12px' },
-    elements: { rootBox: { width: '100%' }, cardBox: { width: '100%', boxShadow: 'none' } },
+  const showUser = (user) => {
+    const email = user.primaryEmailAddress ? user.primaryEmailAddress.emailAddress : '';
+    const name = [user.firstName, user.lastName].filter(Boolean).join(' ') || email;
+    $('#who-name').textContent = name;
+    $('#who-email').textContent = email;
+    const avatar = $('#avatar');
+    if (user.hasImage && user.imageUrl) {
+      const img = document.createElement('img');
+      img.src = user.imageUrl; img.alt = ''; img.width = 42; img.height = 42;
+      img.referrerPolicy = 'no-referrer';
+      avatar.replaceWith(img);
+    } else {
+      avatar.textContent = (name || '?').trim().charAt(0).toUpperCase();
+    }
   };
+  set('loading', 'signin', 'pending');
   try {
-    step('signin', 'pending');
-    if (!window.Clerk) throw new Error('Clerk did not load');
-    await window.Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor }, appearance });
-    if (!window.Clerk.session) {
-      window.Clerk.mountSignIn(document.querySelector('#clerk-sign-in'), {
-        routing: 'hash',
-        forceRedirectUrl: window.location.origin + window.location.pathname + window.location.search,
-        withSignUp: false,
-        appearance,
+    if (!window.Clerk) throw new Error('unavailable');
+    await window.Clerk.load();
+    const clerk = window.Clerk;
+    const params = new URLSearchParams(window.location.search);
+
+    if (!clerk.session && params.has('sso')) {
+      const signIn = clerk.client && clerk.client.signIn;
+      const verification = signIn && signIn.firstFactorVerification;
+      if (signIn && signIn.status === 'complete' && signIn.createdSessionId) {
+        await clerk.setActive({ session: signIn.createdSessionId });
+      } else if (verification && verification.status === 'transferable') {
+        set('out', 'error', 'bad', 'This Google account is not invited to AscelStack One.');
+        history.replaceState(null, '', home);
+        return;
+      } else {
+        await clerk.handleRedirectCallback({ signInForceRedirectUrl: home, signUpForceRedirectUrl: home },
+          () => { window.location.replace(home); return new Promise(() => {}); }).catch(() => {});
+      }
+      history.replaceState(null, '', home);
+    }
+
+    if (!clerk.session) {
+      const failed = sessionStorage.getItem(tried);
+      sessionStorage.removeItem(tried);
+      if (failed) set('out', 'error', 'bad', 'Sign-in did not finish. Use the Google account you were invited with.');
+      else set('out', 'signin', 'warn', 'Sign in with your invited Google account.');
+      google.addEventListener('click', async () => {
+        google.disabled = true;
+        set(null, null, 'pending', 'Opening Google…');
+        try {
+          sessionStorage.setItem(tried, '1');
+          await clerk.client.signIn.authenticateWithRedirect({
+            strategy: 'oauth_google',
+            redirectUrl: home + '&sso=1',
+            redirectUrlComplete: home + '&sso=1',
+          });
+        } catch {
+          sessionStorage.removeItem(tried);
+          google.disabled = false;
+          set(null, 'error', 'bad', 'Google sign-in could not start. Try again.');
+        }
       });
-      step('signin', 'warn', 'Sign in with your invited Google account.');
       return;
     }
-    const email = window.Clerk.user?.primaryEmailAddress?.emailAddress;
-    step('confirm', 'ok', email ? 'Signed in as ' + email + '.' : 'Your account is signed in.');
-    approve.hidden = false;
+
+    sessionStorage.removeItem(tried);
+    showUser(clerk.user);
+    set('in', 'confirm', 'ok', 'Signed in. Approve to finish signing in on your desktop.');
+    $('#switch').addEventListener('click', async () => {
+      set(null, null, 'pending', 'Signing out…');
+      await clerk.signOut().catch(() => {});
+      window.location.replace(home);
+    });
     approve.addEventListener('click', async () => {
       approve.disabled = true;
-      dot.dataset.tone = 'pending';
-      message.textContent = 'Approving…';
+      set(null, null, 'pending', 'Approving…');
       try {
-        const token = await window.Clerk.session.getToken({ skipCache: true });
+        const token = await clerk.session.getToken({ skipCache: true });
         if (!token) throw new Error();
         const response = await fetch('/v1/desktop/authorize', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-          body: JSON.stringify({ challengeId: document.querySelector('main').dataset.challenge }),
+          body: JSON.stringify({ challengeId: challenge }),
         });
         if (!response.ok) {
-          step('error', 'bad', response.status === 403
+          set(null, 'error', 'bad', response.status === 403
             ? 'This account or device is not eligible for access.'
             : response.status === 410 ? 'The request expired. Start again in the desktop app.'
             : response.status === 409 ? 'This request was already approved. Return to the desktop app.'
@@ -345,15 +422,15 @@ export const browserScript = `(async () => {
           approve.disabled = [403, 409, 410].includes(response.status);
           return;
         }
-        approve.hidden = true;
-        step('done', 'ok', 'Sign-in approved. Return to AscelStack One to continue.');
+        set(null, 'done', 'ok', 'Sign-in approved. Return to AscelStack One to continue.');
       } catch {
-        step('error', 'bad', 'Could not approve sign-in. Try again.');
+        set(null, 'error', 'bad', 'Could not approve sign-in. Try again.');
         approve.disabled = false;
       }
     });
   } catch {
-    step('error', 'bad', 'Member sign-in could not load. Reload the page to try again.');
+    set('out', 'error', 'bad', 'Secure sign-in could not load. Reload the page to try again.');
+    google.disabled = true;
   }
 })();`;
 
