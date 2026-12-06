@@ -47,6 +47,7 @@ const css = `
 --fg:var(--paper);--fg-muted:#9fb0c1;--edge:#f2f2f31f;--primary:var(--tint);--on-primary:var(--ink-deep);--em:var(--tint);
 --mark-3:var(--paper);--ok:#5ec48f;--warn:#e3b25c;--bad:#ef7d7d;--grid:#f2f2f30b}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--fg);font:400 1.0625rem/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
