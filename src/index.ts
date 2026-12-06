@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
-import { browserPage, browserScript } from './browser';
+import { browserPage, browserScript, notFoundPage, pageCsp, statusPage, statusScript } from './browser';
 import { configuredOrigin, founderRole, type Env } from './config';
 import { productionDependencies, type Dependencies } from './dependencies';
 import { bearer, body, digest, idSchema, keySchema, randomKey, readCursor, type AppEnv, type C, type Cursor } from './http';
@@ -43,6 +43,21 @@ export function createApp(dependencies = productionDependencies) {
   });
   app.onError((error, c) => { console.error('request failed:', error instanceof Error ? error.message : 'unknown'); return c.json({ error: 'service_unavailable' }, 503); });
   app.get('/health', (c) => c.json({ status: 'ok' }));
+  const wantsHtml = (c: C) => (c.req.header('accept') ?? '').includes('text/html');
+  app.get('/', (c) => {
+    if (!wantsHtml(c)) return c.json({ service: 'ascelstack-api', status: 'ok', health: '/health' });
+    const colo = (c.req.raw as { cf?: { colo?: unknown } }).cf?.colo;
+    c.header('Content-Security-Policy', pageCsp());
+    return c.html(statusPage(typeof colo === 'string' && /^[A-Z]{3}$/.test(colo) ? colo : 'Global edge'));
+  });
+  app.get('/assets/status.js', (c) => c.body(statusScript, 200, { 'Content-Type': 'text/javascript; charset=utf-8' }));
+  app.notFound((c) => {
+    if (c.req.method !== 'GET' || !wantsHtml(c) || c.req.path.startsWith('/v1/') || c.req.path.startsWith('/public/')) {
+      return c.json({ error: 'not_found' }, 404);
+    }
+    c.header('Content-Security-Policy', pageCsp());
+    return c.html(notFoundPage(), 404);
+  });
 
   app.get('/desktop/authorize', (c) => {
     const origin = configuredOrigin(c.env.BROWSER_AUTH_ORIGIN, true);
@@ -50,13 +65,13 @@ export function createApp(dependencies = productionDependencies) {
     const id = idSchema.safeParse(c.req.query('challenge'));
     if (!id.success) return c.text('Start a sign-in request from your desktop app.', 400);
     const issuer = configuredOrigin(c.env.CLERK_ISSUER);
-    c.header('Content-Security-Policy', [
-      "default-src 'none'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'",
-      `script-src 'self' ${issuer} https://challenges.cloudflare.com https://*.protect.clerk.com`, "style-src 'unsafe-inline'",
-      `connect-src 'self' ${issuer} https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://*.protect.clerk.com:*`,
-      `img-src 'self' data: ${issuer} https://img.clerk.com`,
-      `frame-src ${issuer} https://challenges.cloudflare.com https://*.protect.clerk.com`, "worker-src 'self' blob:",
-    ].join('; '));
+    c.header('Content-Security-Policy', pageCsp({
+      script: `${issuer} https://challenges.cloudflare.com https://*.protect.clerk.com`,
+      connect: `${issuer} https://clerk-telemetry.com https://*.clerk-telemetry.com https://challenges.cloudflare.com https://*.protect.clerk.com:*`,
+      img: `${issuer} https://img.clerk.com`,
+      frame: `${issuer} https://challenges.cloudflare.com https://*.protect.clerk.com`,
+      worker: "'self' blob:",
+    }));
     return c.html(browserPage(c.env, id.data));
   });
   app.get('/desktop/authorize.js', (c) => c.body(browserScript, 200, { 'Content-Type': 'text/javascript; charset=utf-8' }));
