@@ -175,7 +175,7 @@ body[data-step=error] .status{border-color:color-mix(in srgb,var(--bad) 50%,var(
 .panel{border:1px solid transparent;background:linear-gradient(var(--surface-solid),var(--surface-solid)) padding-box,
 linear-gradient(150deg,color-mix(in srgb,var(--tint) 70%,transparent),var(--edge) 38%,var(--edge) 62%,color-mix(in srgb,var(--accent) 60%,transparent)) border-box;
 box-shadow:0 40px 90px -40px color-mix(in srgb,var(--ink) 55%,transparent),0 2px 0 0 color-mix(in srgb,#fff 6%,transparent) inset}
-[data-auth]{display:none}
+main [data-auth]{display:none}
 body[data-auth=loading] [data-auth=loading],body[data-auth=out] [data-auth=out],body[data-auth=in] [data-auth=in]{display:block;animation:rise .6s var(--ease) both}
 .skeleton{height:56px;border-radius:999px;background:linear-gradient(90deg,var(--edge),color-mix(in srgb,var(--edge) 30%,transparent),var(--edge));background-size:200% 100%;animation:sweep 1.4s linear infinite!important}
 .wide{width:100%;min-height:56px;font-size:.95rem}
