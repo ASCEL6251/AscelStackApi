@@ -75,6 +75,13 @@ export function registerMail(app: Hono<AppEnv>, dependencies: Dependencies, auth
     return forward(c, member, '/mail/unread', { method: 'GET' });
   });
 
+  /** Emails used today and this month against the Resend plan limits (100 a day, 3,000 a month on the free plan). */
+  app.get('/v1/mail/usage', async (c) => {
+    const member = await founder(c);
+    if (member instanceof Response) return member;
+    return forward(c, member, '/mail/usage', { method: 'GET' });
+  });
+
   // Client updates about an agreement or a request: list, load the written draft, send it.
   const kinds: Record<string, string> = { agreement: 'agreements', quotation: 'quotations' };
   app.get('/v1/mail/records', async (c) => {
