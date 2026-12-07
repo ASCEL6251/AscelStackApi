@@ -30,16 +30,18 @@ export function registerMail(app: Hono<AppEnv>, dependencies: Dependencies, auth
     return member;
   };
 
-  const forward = async (c: C, member: Member, path: string, init: { method: string; body?: string }) => {
+  /** `path` is relative to the website's /api/admin (for example /mail/unread). */
+  const forward = async (c: C, member: Member, path: string, init: { method: string; body?: string; accept?: string }) => {
     const token = c.env.MAIL_API_TOKEN ?? '';
     const origin = c.env.MAIL_ORIGIN ?? 'https://ascelstack.com';
     if (token.length < 32) return c.json({ error: 'not_configured' }, 503);
-    const response = await fetch(new URL(`/api/admin/mail${path}`, origin), {
+    const response = await fetch(new URL(`/api/admin${path}`, origin), {
       method: init.method,
       redirect: 'manual',
       headers: {
         Authorization: `Bearer ${token}`,
         'X-Ascel-Actor': `desktop ${member.role} ${member.id}`.slice(0, 120),
+        ...(init.accept ? { Accept: init.accept } : {}),
         ...(init.body ? { 'Content-Type': 'application/json' } : {}),
       },
       body: init.body,
@@ -64,13 +66,41 @@ export function registerMail(app: Hono<AppEnv>, dependencies: Dependencies, auth
     const params = new URLSearchParams({ folder, page: String(Math.max(1, Math.min(500, Number(c.req.query('page')) || 1))) });
     const q = c.req.query('q')?.trim().slice(0, 100);
     if (q) params.set('q', q);
-    return forward(c, member, `?${params}`, { method: 'GET' });
+    return forward(c, member, `/mail?${params}`, { method: 'GET' });
   });
 
   app.get('/v1/mail/unread', async (c) => {
     const member = await founder(c);
     if (member instanceof Response) return member;
-    return forward(c, member, '/unread', { method: 'GET' });
+    return forward(c, member, '/mail/unread', { method: 'GET' });
+  });
+
+  // Client updates about an agreement or a request: list, load the written draft, send it.
+  const kinds: Record<string, string> = { agreement: 'agreements', quotation: 'quotations' };
+  app.get('/v1/mail/records', async (c) => {
+    const member = await founder(c);
+    if (member instanceof Response) return member;
+    const q = c.req.query('q')?.trim().slice(0, 80);
+    return forward(c, member, `/mail/records${q ? `?${new URLSearchParams({ q })}` : ''}`, { method: 'GET' });
+  });
+  app.get('/v1/mail/records/:kind/:id', async (c) => {
+    const member = await founder(c);
+    if (member instanceof Response) return member;
+    const kind = kinds[c.req.param('kind')], id = c.req.param('id');
+    if (!kind || !uuid.test(id)) return c.json({ error: 'invalid_input' }, 400);
+    return forward(c, member, `/${kind}/${id}/email`, { method: 'GET' });
+  });
+  app.post('/v1/mail/records/:kind/:id/send', async (c) => {
+    const member = await founder(c);
+    if (member instanceof Response) return member;
+    const kind = kinds[c.req.param('kind')], id = c.req.param('id');
+    if (!kind || !uuid.test(id)) return c.json({ error: 'invalid_input' }, 400);
+    return forward(c, member, `/${kind}/${id}/email`, { method: 'POST', body: await c.req.text() });
+  });
+  app.post('/v1/mail/preview', async (c) => {
+    const member = await founder(c);
+    if (member instanceof Response) return member;
+    return forward(c, member, '/mail/preview', { method: 'POST', body: await c.req.text(), accept: 'application/json' });
   });
 
   app.get('/v1/mail/:id', async (c) => {
@@ -78,7 +108,7 @@ export function registerMail(app: Hono<AppEnv>, dependencies: Dependencies, auth
     if (member instanceof Response) return member;
     const id = c.req.param('id');
     if (!uuid.test(id)) return c.json({ error: 'invalid_input' }, 400);
-    return forward(c, member, `/${id}`, { method: 'GET' });
+    return forward(c, member, `/mail/${id}`, { method: 'GET' });
   });
 
   for (const method of ['PATCH', 'DELETE'] as const) {
@@ -86,7 +116,7 @@ export function registerMail(app: Hono<AppEnv>, dependencies: Dependencies, auth
       const member = await founder(c);
       if (member instanceof Response) return member;
       const body = await c.req.text();
-      return forward(c, member, '', { method, body });
+      return forward(c, member, '/mail', { method, body });
     });
   }
 
@@ -94,6 +124,6 @@ export function registerMail(app: Hono<AppEnv>, dependencies: Dependencies, auth
     const member = await founder(c);
     if (member instanceof Response) return member;
     const body = await c.req.text();
-    return forward(c, member, '/send', { method: 'POST', body });
+    return forward(c, member, '/mail/send', { method: 'POST', body });
   });
 }

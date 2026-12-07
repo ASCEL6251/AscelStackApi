@@ -81,7 +81,7 @@ export function createApp(dependencies = productionDependencies) {
   const smallBody = bodyLimit({ maxSize: 8192, onError: tooLarge });
   const recordBody = bodyLimit({ maxSize: 256 * 1024, onError: tooLarge });
   // Mail sending carries attachments and has its own, larger limit (see mail.ts).
-  app.use('/v1/*', (c, next) => (c.req.path === '/v1/mail/send' ? next() : (c.req.path.startsWith('/v1/r/') ? recordBody : smallBody)(c, next)));
+  app.use('/v1/*', (c, next) => (c.req.path === '/v1/mail/send' ? next() : (c.req.path.startsWith('/v1/r/') || c.req.path.startsWith('/v1/mail/') ? recordBody : smallBody)(c, next)));
   app.use('/v1/desktop/*', async (c, next) => {
     const address = c.req.header('CF-Connecting-IP') || 'local';
     const { success } = await c.env.DESKTOP_RATE_LIMIT.limit({ key: address + ':' + c.req.path });

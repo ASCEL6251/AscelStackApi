@@ -19,7 +19,7 @@ test('team mailbox: founders only, passed to the website with the server token',
   const realFetch = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
-    if (!url.startsWith('https://site.example.test/api/admin/mail')) return realFetch(input, init);
+    if (!url.startsWith('https://site.example.test/api/admin/')) return realFetch(input, init);
     const headers = new Headers(init?.headers);
     calls.push({ url, method: init?.method ?? 'GET', auth: headers.get('authorization'), actor: headers.get('x-ascel-actor'), body: (init?.body as string) ?? null });
     if (url.endsWith('/send')) return new Response(JSON.stringify({ error: 'Add a subject.' }), { status: 400 });
@@ -49,4 +49,12 @@ test('team mailbox: founders only, passed to the website with the server token',
   assert.equal(sent.payload.message, 'Add a subject.');
   assert.equal(JSON.parse(calls.at(-1)!.body!).text.length, 20_000);
   await request('/v1/mail/send', 403, { method: 'POST', token: staff, data: { to: 'x@example.test' } });
+
+  // Client updates: the record list and drafts come from the website's admin routes.
+  await request('/v1/mail/records', 200, { token: ceo });
+  assert.equal(calls.at(-1)!.url, 'https://site.example.test/api/admin/mail/records');
+  await request('/v1/mail/records/nope/00000000-0000-4000-8000-000000000000', 400, { token: ceo });
+  await request('/v1/mail/records/agreement/00000000-0000-4000-8000-000000000000', 200, { token: ceo });
+  assert.equal(calls.at(-1)!.url, 'https://site.example.test/api/admin/agreements/00000000-0000-4000-8000-000000000000/email');
+  await request('/v1/mail/records/quotation/00000000-0000-4000-8000-000000000000', 403, { token: staff });
 });
