@@ -16,6 +16,10 @@ export type Env = {
   CLERK_SECRET_KEY: string;
   CLERK_ISSUER: string;
   BROWSER_AUTH_ORIGIN: string;
+  /** Shared secret for the website's team mailbox API (same value as MAIL_API_TOKEN on the website Worker). */
+  MAIL_API_TOKEN?: string;
+  /** Website origin that hosts the mailbox. Defaults to https://ascelstack.com. */
+  MAIL_ORIGIN?: string;
 } & Partial<Record<`FOUNDER_${FounderRole}_EMAIL`, string>>;
 
 const founderRoles = ['CEO', 'CTO', 'CFO', 'COO', 'CMO'] as const;

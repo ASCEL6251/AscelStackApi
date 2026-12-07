@@ -7,6 +7,7 @@ import { productionDependencies, type Dependencies } from './dependencies';
 import { bearer, body, digest, idSchema, keySchema, randomKey, readCursor, type AppEnv, type C, type Cursor } from './http';
 import { registerPublic } from './public';
 import { registerWorkspace } from './workspace';
+import { registerMail } from './mail';
 
 const startSchema = z.strictObject({
   verifierHash: keySchema,
@@ -79,7 +80,8 @@ export function createApp(dependencies = productionDependencies) {
   const tooLarge = (c: C) => c.json({ error: 'payload_too_large' }, 413);
   const smallBody = bodyLimit({ maxSize: 8192, onError: tooLarge });
   const recordBody = bodyLimit({ maxSize: 256 * 1024, onError: tooLarge });
-  app.use('/v1/*', (c, next) => (c.req.path.startsWith('/v1/r/') ? recordBody : smallBody)(c, next));
+  // Mail sending carries attachments and has its own, larger limit (see mail.ts).
+  app.use('/v1/*', (c, next) => (c.req.path === '/v1/mail/send' ? next() : (c.req.path.startsWith('/v1/r/') ? recordBody : smallBody)(c, next)));
   app.use('/v1/desktop/*', async (c, next) => {
     const address = c.req.header('CF-Connecting-IP') || 'local';
     const { success } = await c.env.DESKTOP_RATE_LIMIT.limit({ key: address + ':' + c.req.path });
@@ -152,6 +154,7 @@ export function createApp(dependencies = productionDependencies) {
   };
   registerPublic(app, dependencies);
   registerWorkspace(app, dependencies, authenticateDevice);
+  registerMail(app, dependencies, authenticateDevice);
   app.use('/v1/session', authenticateDevice);
   app.use('/v1/projects', authenticateDevice);
   app.use('/v1/projects/*', authenticateDevice);
